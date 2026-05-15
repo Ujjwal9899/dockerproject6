@@ -1,0 +1,57 @@
+# ═══════════════════════════════════════════════════════════
+# Student Management System — Docker Compose
+# ═══════════════════════════════════════════════════════════
+
+services:
+
+  # ─── MySQL Database ─────────────────────────────────────
+  mysql-db:
+    image: mysql:8.0
+    container_name: student-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: student_db
+      MYSQL_USER: studentuser
+      MYSQL_PASSWORD: studentpass
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - student-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ─── Spring Boot Application ────────────────────────────
+  student-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: student-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/student_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: studentuser
+      SPRING_DATASOURCE_PASSWORD: studentpass
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    networks:
+      - student-network
+
+# ─── Volumes ──────────────────────────────────────────────
+volumes:
+  mysql-data:
+    driver: local
+
+# ─── Networks ─────────────────────────────────────────────
+networks:
+  student-network:
+    driver: bridge
