@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${student.id != null ? 'Edit Student' : 'Add Student'}">Student Form</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --noir: #0a0a0a;
+            --concrete: #e8e8e8;
+            --steel: #6b6b6b;
+            --acid: #d4ff00;
+            --blood: #ff0055;
+            --ice: #00ffff;
+            --ghost: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: var(--noir);
+            color: var(--concrete);
+            line-height: 1.4;
+            min-height: 100vh;
+            padding: 60px 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, var(--ghost) 2px, var(--ghost) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, var(--ghost) 2px, var(--ghost) 4px);
+            pointer-events: none;
+            z-index: 1;
+            animation: scanlines 8s linear infinite;
+        }
+
+        @keyframes scanlines {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(4px); }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--steel);
+            text-decoration: none;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+            transition: all 0.3s;
+        }
+
+        .back-link:hover {
+            color: var(--acid);
+        }
+
+        .form-card {
+            background: var(--ghost);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .form-header {
+            padding: 48px 48px 32px;
+            border-left: 6px solid var(--acid);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .form-header::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 6px;
+            height: 100%;
+            background: var(--acid);
+            filter: blur(8px);
+        }
+
+        .form-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            line-height: 1;
+        }
+
+        .form-subtitle {
+            font-size: 12px;
+            color: var(--steel);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .form-body {
+            padding: 48px;
+        }
+
+        .form-section {
+            margin-bottom: 48px;
+        }
+
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--acid);
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(212, 255, 0, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 32px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--concrete);
+        }
+
+        .required {
+            color: var(--blood);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--concrete);
+            font-family: 'Space Mono', monospace;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--acid);
+            background: rgba(212, 255, 0, 0.05);
+            box-shadow: 0 0 0 1px var(--acid);
+        }
+
+        input:hover, select:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .input-error {
+            border-color: var(--blood);
+        }
+
+        .input-error:focus {
+            box-shadow: 0 0 0 1px var(--blood);
+        }
+
+        .error-message {
+            color: var(--blood);
+            font-size: 11px;
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+
+        .input-hint {
+            color: var(--steel);
+            font-size: 11px;
+            margin-top: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .form-footer {
+            padding: 32px 48px;
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border: none;
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: var(--acid);
+            color: var(--noir);
+        }
+
+        .btn-primary:hover {
+            background: #e5ff33;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(212, 255, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--concrete);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--concrete);
+            background: var(--ghost);
+        }
+
+        .info-badge {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid var(--ice);
+            padding: 20px 24px;
+            margin-bottom: 32px;
+            font-size: 12px;
+            color: var(--ice);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .info-badge i {
+            font-size: 20px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 40px 20px;
+            }
+
+            .form-header, .form-body, .form-footer {
+                padding: 32px 24px;
+            }
+
+            .form-title {
+                font-size: 32px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-footer {
+                flex-direction: column-reverse;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/students" class="back-link">
+            <i class="bi bi-arrow-left"></i>
+            <span>Back to Registry</span>
+        </a>
+
+        <div class="form-card">
+            <div class="form-header">
+                <h1 class="form-title" th:text="${student.id != null ? 'Modify Entry' : 'New Entry'}">Form</h1>
+                <p class="form-subtitle" th:text="${student.id != null ? 'Update student record' : 'Create student record'}"></p>
+            </div>
+
+            <form th:action="${student.id != null ? '/students/update/' + student.id : '/students'}" 
+                  th:object="${student}" 
+                  method="post">
+
+                <div class="form-body">
+                    <div th:if="${student.id != null}" class="info-badge">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <div>
+                            <strong>EDITING RECORD ID: <span th:text="${student.id}"></span></strong>
+                            <div style="margin-top: 4px; font-size: 11px; opacity: 0.8;">Verify all data before committing changes</div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3 class="section-title">Personal Data</h3>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="firstName">First Name <span class="required">*</span></label>
+                                <input type="text" 
+                                       id="firstName" 
+                                       th:field="*{firstName}" 
+                                       th:classappend="${#fields.hasErrors('firstName')} ? 'input-error' : ''"
+                                       placeholder="Enter first name">
+                                <div class="error-message" th:if="${#fields.hasErrors('firstName')}">
+                                    <span th:errors="*{firstName}"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="lastName">Last Name <span class="required">*</span></label>
+                                <input type="text" 
+                                       id="lastName" 
+                                       th:field="*{lastName}"
+                                       th:classappend="${#fields.hasErrors('lastName')} ? 'input-error' : ''"
+                                       placeholder="Enter last name">
+                                <div class="error-message" th:if="${#fields.hasErrors('lastName')}">
+                                    <span th:errors="*{lastName}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3 class="section-title">Contact Information</h3>
+                        
+                        <div class="form-group">
+                            <label for="email">Email Address <span class="required">*</span></label>
+                            <input type="email" 
+                                   id="email" 
+                                   th:field="*{email}"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'input-error' : ''"
+                                   placeholder="student@example.com">
+                            <div class="error-message" th:if="${#fields.hasErrors('email')}">
+                                <span th:errors="*{email}"></span>
+                            </div>
+                            <div class="input-hint" th:unless="${#fields.hasErrors('email')}">Primary communication channel</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" 
+                                   id="phone" 
+                                   th:field="*{phone}"
+                                   placeholder="+1 (555) 123-4567">
+                            <div class="input-hint">Optional - Include country code</div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3 class="section-title">Academic Assignment</h3>
+                        
+                        <div class="form-group">
+                            <label for="course">Program / Course</label>
+                            <select id="course" th:field="*{course}">
+                                <option value="">Select program</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Information Technology">Information Technology</option>
+                                <option value="Software Engineering">Software Engineering</option>
+                                <option value="Data Science">Data Science</option>
+                                <option value="Cybersecurity">Cybersecurity</option>
+                                <option value="Artificial Intelligence">Artificial Intelligence</option>
+                                <option value="Business Administration">Business Administration</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Mathematics">Mathematics</option>
+                                <option value="Physics">Physics</option>
+                            </select>
+                            <div class="input-hint">Primary academic program</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-footer">
+                    <a href="/students" class="btn btn-secondary">
+                        <i class="bi bi-x-lg"></i>
+                        <span>Cancel</span>
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i>
+                        <span th:text="${student.id != null ? 'Update Record' : 'Create Record'}"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

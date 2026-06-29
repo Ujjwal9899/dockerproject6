@@ -1,0 +1,51 @@
+========================================
+  STUDENT MANAGEMENT SYSTEM
+  Quick Start Guide
+========================================
+
+OPTION 1: View Demo UI (No Setup Required)
+-------------------------------------------
+1. Double-click "index.html" 
+2. See the UI design and layout
+3. This is just a preview with demo data
+
+
+OPTION 2: Run Full Application (Recommended)
+---------------------------------------------
+1. Start Docker Desktop (IMPORTANT!)
+   - Search for "Docker Desktop" in Windows
+   - Wait until it shows "Running"
+
+2. Double-click "start.bat"
+   - Wait 2-3 minutes for first build
+   - Application will start automatically
+
+3. Open browser: http://localhost:8080
+   - Add, edit, delete students
+   - Real database with MySQL
+   - Full CRUD operations
+
+
+USEFUL COMMANDS:
+----------------
+- Start app:     Double-click "start.bat"
+- Stop app:      Double-click "stop.bat"
+- View logs:     Double-click "view-logs.bat"
+- Demo UI:       Double-click "index.html"
+
+
+TROUBLESHOOTING:
+----------------
+Problem: "Docker not found"
+Solution: Start Docker Desktop first!
+
+Problem: "Port already in use"
+Solution: Run "stop.bat" then "start.bat"
+
+Problem: Can't see UI
+Solution: Wait 2-3 minutes, then open http://localhost:8080
+
+
+NEED HELP?
+----------
+Check README.md for detailed documentation
